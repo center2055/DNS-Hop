@@ -5,6 +5,7 @@ using Avalonia.Input.Platform;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
+using DNSHop.App.Localization;
 using DNSHop.App.Models;
 using DNSHop.App.Utilities;
 using System;
@@ -253,21 +254,26 @@ public sealed class ExportService
 
         context.FillRectangle(backgroundBrush, new Rect(0, 0, width, height));
 
-        DrawText(
-            context,
-            "DNS Hop Benchmark Snapshot",
-            new Point(24, 20),
-            24,
-            FontWeight.Bold,
-            textBrush);
+        var localization = LocalizationService.Instance;
+        var headerDirection = localization.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
 
         DrawText(
             context,
-            "Cached (red), Uncached (green), DotCom (blue)",
+            localization["Results.Chart.Title"],
+            new Point(24, 20),
+            24,
+            FontWeight.Bold,
+            textBrush,
+            headerDirection);
+
+        DrawText(
+            context,
+            localization["Results.Chart.Legend"],
             new Point(24, 56),
             14,
             FontWeight.Normal,
-            subTextBrush);
+            subTextBrush,
+            headerDirection);
 
         context.FillRectangle(panelBrush, new Rect(20, 84, width - 40, height - 104));
 
@@ -357,15 +363,18 @@ public sealed class ExportService
         return bitmap;
     }
 
-    private static void EnsureChartHasData(IReadOnlyList<DnsBenchmarkResult> results)
+    public static bool HasChartData(IReadOnlyList<DnsBenchmarkResult> results)
     {
-        bool hasData = results.Any(static result =>
+        return results.Any(static result =>
             result.CachedMilliseconds is not null
             || result.UncachedMilliseconds is not null
             || result.DotComMilliseconds is not null
             || result.AverageMilliseconds is not null);
+    }
 
-        if (!hasData)
+    private static void EnsureChartHasData(IReadOnlyList<DnsBenchmarkResult> results)
+    {
+        if (!HasChartData(results))
         {
             throw new InvalidOperationException("No benchmark data yet. Run a benchmark before copying the chart.");
         }
@@ -377,12 +386,13 @@ public sealed class ExportService
         Point origin,
         double fontSize,
         FontWeight weight,
-        IBrush brush)
+        IBrush brush,
+        FlowDirection flowDirection = FlowDirection.LeftToRight)
     {
         var formattedText = new FormattedText(
             text,
             UiValueFormatter.DisplayCulture,
-            FlowDirection.LeftToRight,
+            flowDirection,
             new Typeface("Inter", FontStyle.Normal, weight),
             fontSize,
             brush);

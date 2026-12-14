@@ -28,6 +28,7 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
     private readonly Queue<(TimeSpan At, int Completed)> _progressSamples = new();
     private int _lastTotalQueries;
     private int _lastCompletedQueries;
+    private Func<string>? _statusText;
 
     [ObservableProperty]
     private bool _isRunning;
@@ -90,6 +91,21 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
 
     public ObservableCollection<DnsBenchmarkResult> LiveResults => _services.AppState.LastResults;
 
+    protected override void OnLocalizationRefresh()
+    {
+        if (_statusText is not null)
+        {
+            StatusMessage = _statusText();
+        }
+    }
+
+    // Keeps how to build the line, not just its text, so a language switch can rebuild it.
+    private void SetStatus(Func<string> text)
+    {
+        _statusText = text;
+        StatusMessage = text();
+    }
+
     [RelayCommand]
     private async Task StartAsync()
     {
@@ -102,7 +118,26 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
         IsRunning = true;
         _runStopwatch.Restart();
         StartTickTimer();
-        StatusMessage = Localization["Benchmark.LoadingList"];
+        SetStatus(() => Localization["Benchmark.LoadingList"]);
+
+        // Created before the first await so reports come back to the UI thread one at a time. Built
+        // after it, they arrive on the thread pool at the same time and corrupt _progressSamples.
+        var progress = new Progress<DnsBenchmarkProgress>(p =>
+        {
+            PercentCompleted = (int)p.PercentCompleted;
+            QueriesRemaining = p.QueriesRemaining;
+            _lastTotalQueries = p.TotalQueries;
+            _lastCompletedQueries = p.CompletedQueries;
+            RecordProgressSample(p.CompletedQueries);
+            if (_totalServers > 0 && p.TotalQueries > 0)
+            {
+                ServersCompleted = (int)((double)p.CompletedQueries / p.TotalQueries * _totalServers);
+            }
+            if (!string.IsNullOrWhiteSpace(p.CurrentServer))
+            {
+                SetStatus(() => string.Format(Localization["Benchmark.Status.Testing"], p.CurrentServer, p.CompletedQueries, p.TotalQueries));
+            }
+        });
 
         try
         {
@@ -148,9 +183,10 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
 
             if (merged.Count == 0)
             {
-                StatusMessage = string.Equals(IpVersionFilter, "Both", StringComparison.OrdinalIgnoreCase)
-                    ? "Every resolver is excluded. Re-include at least one on the Resolvers page."
-                    : $"No resolver matches the {IpVersionFilter} filter. Choose a different IP version.";
+                var filter = IpVersionFilter;
+                SetStatus(() => string.Equals(filter, "Both", StringComparison.OrdinalIgnoreCase)
+                    ? Localization["Benchmark.Status.AllExcluded"]
+                    : string.Format(Localization["Benchmark.Status.NoMatch"], filter));
                 return;
             }
 
@@ -173,22 +209,6 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
                 OutboundProxyPort = settings.OutboundProxyPort,
             };
 
-            var progress = new Progress<DnsBenchmarkProgress>(p =>
-            {
-                PercentCompleted = (int)p.PercentCompleted;
-                QueriesRemaining = p.QueriesRemaining;
-                _lastTotalQueries = p.TotalQueries;
-                _lastCompletedQueries = p.CompletedQueries;
-                RecordProgressSample(p.CompletedQueries);
-                if (_totalServers > 0 && p.TotalQueries > 0)
-                {
-                    ServersCompleted = (int)((double)p.CompletedQueries / p.TotalQueries * _totalServers);
-                }
-                StatusMessage = string.IsNullOrWhiteSpace(p.CurrentServer)
-                    ? StatusMessage
-                    : $"Testing {p.CurrentServer}  ({p.CompletedQueries}/{p.TotalQueries})";
-            });
-
             var results = await _services.Benchmark.BenchmarkAsync(merged, options, progress, _cts.Token).ConfigureAwait(false);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -201,7 +221,9 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
 
                 _services.AppState.LastBenchmarkAt = DateTimeOffset.UtcNow;
                 _services.AppState.LastBenchmarkServerCount = results.Count;
-                StatusMessage = $"Benchmarked {results.Count} resolvers in {_runStopwatch.Elapsed:mm\\:ss}";
+                var tested = results.Count;
+                var duration = _runStopwatch.Elapsed.ToString(@"mm\:ss");
+                SetStatus(() => string.Format(Localization["Benchmark.Status.Finished"], tested, duration));
                 ServersCompleted = _totalServers;
                 Eta = "—";
 
@@ -216,11 +238,12 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = Localization["Common.Cancel"];
+            // Through the dispatcher so progress reports still queued there cannot overwrite it.
+            await Dispatcher.UIThread.InvokeAsync(() => SetStatus(() => Localization["Benchmark.Status.Cancelled"]));
         }
         catch (Exception ex)
         {
-            StatusMessage = ex.Message;
+            await Dispatcher.UIThread.InvokeAsync(() => SetStatus(() => ex.Message));
             AppDiagnostics.WriteError("Benchmark", "Benchmark failed.", ex);
         }
         finally
@@ -364,27 +387,14 @@ internal sealed partial class BenchmarkPageViewModel : PageViewModel
     private void PersistOptions()
     {
         var current = _services.Settings.Load();
-        _services.Settings.Save(new AppSettings
+        _services.Settings.Save(current with
         {
-            Theme = current.Theme,
-            Language = current.Language,
-            UseMica = current.UseMica,
-            LastNavSection = current.LastNavSection,
             TimeoutMilliseconds = TimeoutMilliseconds,
             ConcurrencyLimit = ConcurrencyLimit,
             AttemptsPerProbe = AttemptsPerProbe,
             AutoUpdateListOnStartup = AutoUpdateListOnStartup,
             IpVersionFilter = IpVersionFilter,
             EnableDnssecProbe = EnableDnssecProbe,
-            CheckForAppUpdatesOnStartup = current.CheckForAppUpdatesOnStartup,
-            OutboundProxyType = current.OutboundProxyType,
-            OutboundProxyHost = current.OutboundProxyHost,
-            OutboundProxyPort = current.OutboundProxyPort,
-            CustomServers = current.CustomServers,
-            SidelinedServerKeys = current.SidelinedServerKeys,
-            ActiveProfileId = current.ActiveProfileId,
-            Profiles = current.Profiles,
-            ApplyHistory = current.ApplyHistory,
         });
     }
 }

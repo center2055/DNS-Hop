@@ -47,6 +47,9 @@ internal sealed partial class HomePageViewModel : PageViewModel
     [ObservableProperty]
     private bool _canRestorePrevious;
 
+    private LeakTestResult? _leakTestResult;
+    private Version? _availableUpdate;
+
     public HomePageViewModel(AppServices services) : base("Home", "Home.Title")
     {
         _services = services;
@@ -66,6 +69,21 @@ internal sealed partial class HomePageViewModel : PageViewModel
     protected override void OnLocalizationRefresh()
     {
         RefreshLabels();
+
+        if (!string.IsNullOrEmpty(_services.AppState.ActiveAdapterName))
+        {
+            CurrentAdapter = string.Format(Localization["Home.CurrentDns.Adapter"], _services.AppState.ActiveAdapterName);
+        }
+
+        if (_leakTestResult is not null)
+        {
+            LeakTestStatus = LeakTestStatusText.Describe(_leakTestResult, Localization);
+        }
+
+        if (_availableUpdate is not null)
+        {
+            UpdateLabel = string.Format(Localization["Home.Update.Available"], _availableUpdate.ToString(3));
+        }
     }
 
     [RelayCommand]
@@ -106,6 +124,7 @@ internal sealed partial class HomePageViewModel : PageViewModel
             var expectedIps = CollectExpectedIps();
             var result = await _services.LeakTest.RunAsync(expectedIps, CurrentResolver, System.Threading.CancellationToken.None).ConfigureAwait(false);
             _services.AppState.LastLeakTest = result;
+            _leakTestResult = result;
             LeakTestStatus = LeakTestStatusText.Describe(result, Localization);
         }
         finally
@@ -165,7 +184,7 @@ internal sealed partial class HomePageViewModel : PageViewModel
         try
         {
             var snapshot = await _services.CurrentDns.GetSnapshotAsync(CancellationToken.None).ConfigureAwait(false);
-            var primary = snapshot.Adapters.FirstOrDefault(a => string.Equals(a.TrafficRole, "Active route", StringComparison.Ordinal))
+            var primary = snapshot.Adapters.FirstOrDefault(a => string.Equals(a.TrafficRole, "ActiveRoute", StringComparison.Ordinal))
                        ?? snapshot.Adapters.FirstOrDefault();
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -222,6 +241,7 @@ internal sealed partial class HomePageViewModel : PageViewModel
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     HasUpdate = true;
+                    _availableUpdate = latest.ParsedVersion;
                     UpdateLabel = string.Format(Localization["Home.Update.Available"], latest.ParsedVersion.ToString(3));
                     UpdateUrl = latest.HtmlUrl;
                 });

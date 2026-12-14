@@ -19,9 +19,9 @@
         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
           <StackPanel Grid.Column="0" Spacing="6">
             <TextBlock Text="{l10n:Localize Key=Home.CurrentDns.Title}" Classes="Caption" />
-            <TextBlock Text="{Binding ResolverName}" FontSize="18" FontWeight="SemiBold" />
-            <TextBlock Text="{Binding ResolverAddress}" Classes="Muted" />
-            <TextBlock Text="{Binding ActiveInterfaces}" Classes="Caption" />
+            <TextBlock Text="{l10n:LocalizeValue Path=ResolverName, Prefix=Network.Value}" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="{l10n:LocalizeValue Path=ResolverAddress, Prefix=Network.Value}" Classes="Muted" />
+            <TextBlock Text="{l10n:LocalizeValue Path=ActiveInterfaces, Prefix=Network.Value}" Classes="Caption" />
           </StackPanel>
           <Button Grid.Column="1" Content="{l10n:Localize Key=Network.Refresh}" Command="{Binding RefreshCommand}" VerticalAlignment="Top" />
         </Grid>
@@ -54,28 +54,28 @@
                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10" VerticalAlignment="Center">
                   <TextBlock Grid.Column="0" Text="{Binding InterfaceName}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis" />
                   <Border Grid.Column="1" Classes="Badge">
-                    <TextBlock Text="{Binding Status}" />
+                    <TextBlock Text="{l10n:LocalizeValue Path=Status, Prefix=Network.Value}" />
                   </Border>
                   <Border Grid.Column="2" Classes="Badge">
-                    <TextBlock Text="{Binding TrafficRole}" />
+                    <TextBlock Text="{l10n:LocalizeValue Path=TrafficRole, Prefix=Network.Value}" />
                   </Border>
                 </Grid>
 
                 <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="4">
                   <TextBlock Grid.Row="0" Grid.Column="0" Text="{l10n:Localize Key=Network.AdapterColumn.Gateway}" Classes="Caption" />
-                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding GatewaySummary}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="0" Grid.Column="1" Text="{l10n:LocalizeValue Path=GatewaySummary, Prefix=Network.Value}" TextWrapping="Wrap" />
 
                   <TextBlock Grid.Row="1" Grid.Column="0" Text="{l10n:Localize Key=Network.AdapterColumn.Ipv4Mode}" Classes="Caption" />
-                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Ipv4Mode}" />
+                  <TextBlock Grid.Row="1" Grid.Column="1" Text="{l10n:LocalizeValue Path=Ipv4Mode, Prefix=Network.Value}" />
 
                   <TextBlock Grid.Row="2" Grid.Column="0" Text="{l10n:Localize Key=Network.AdapterColumn.Ipv4Servers}" Classes="Caption" />
-                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Ipv4Servers}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="2" Grid.Column="1" Text="{l10n:LocalizeValue Path=Ipv4Servers, Prefix=Network.Value}" TextWrapping="Wrap" />
 
                   <TextBlock Grid.Row="3" Grid.Column="0" Text="{l10n:Localize Key=Network.AdapterColumn.Ipv6Mode}" Classes="Caption" />
-                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Ipv6Mode}" />
+                  <TextBlock Grid.Row="3" Grid.Column="1" Text="{l10n:LocalizeValue Path=Ipv6Mode, Prefix=Network.Value}" />
 
                   <TextBlock Grid.Row="4" Grid.Column="0" Text="{l10n:Localize Key=Network.AdapterColumn.Ipv6Servers}" Classes="Caption" />
-                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Ipv6Servers}" TextWrapping="Wrap" />
+                  <TextBlock Grid.Row="4" Grid.Column="1" Text="{l10n:LocalizeValue Path=Ipv6Servers, Prefix=Network.Value}" TextWrapping="Wrap" />
                 </Grid>
               </StackPanel>
             </Border>
@@ -84,7 +84,7 @@
       </ItemsControl>
 
       <Border Classes="CardSecondary">
-        <TextBlock Text="{Binding ResolverNote}" Classes="Muted" TextWrapping="Wrap" />
+        <TextBlock Text="{l10n:LocalizeValue Path=ResolverNote, Prefix=Network.Note}" Classes="Muted" TextWrapping="Wrap" />
       </Border>
     </StackPanel>
   </ScrollViewer>

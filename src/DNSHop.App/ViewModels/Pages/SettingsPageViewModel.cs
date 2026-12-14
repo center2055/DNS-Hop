@@ -40,6 +40,8 @@ internal sealed partial class SettingsPageViewModel : PageViewModel
     [ObservableProperty]
     private string _updateStatus = string.Empty;
 
+    private Version? _availableUpdate;
+
     public SettingsPageViewModel(AppServices services, ShellViewModel shell) : base("Settings", "Settings.Title")
     {
         _services = services;
@@ -68,9 +70,21 @@ internal sealed partial class SettingsPageViewModel : PageViewModel
 
     public ObservableCollection<string> AvailableProxyTypes { get; }
 
+    protected override void OnLocalizationRefresh()
+    {
+        if (_availableUpdate is not null)
+        {
+            UpdateStatus = DescribeUpdate(_availableUpdate);
+        }
+    }
+
+    private string DescribeUpdate(Version version) =>
+        string.Format(Localization["Home.Update.Available"], version.ToString(3));
+
     [RelayCommand]
     private async Task CheckForUpdatesAsync()
     {
+        _availableUpdate = null;
         UpdateStatus = Localization["Common.Loading"];
         try
         {
@@ -82,9 +96,10 @@ internal sealed partial class SettingsPageViewModel : PageViewModel
                 return;
             }
 
-            UpdateStatus = latest.ParsedVersion > _services.Releases.CurrentVersion
-                ? string.Format(Localization["Home.Update.Available"], latest.ParsedVersion.ToString(3))
-                : _services.Releases.CurrentVersionText;
+            _availableUpdate = latest.ParsedVersion > _services.Releases.CurrentVersion ? latest.ParsedVersion : null;
+            UpdateStatus = _availableUpdate is null
+                ? _services.Releases.CurrentVersionText
+                : DescribeUpdate(_availableUpdate);
         }
         catch (Exception ex)
         {
@@ -129,25 +144,15 @@ internal sealed partial class SettingsPageViewModel : PageViewModel
         // (benchmark options, profiles, apply history, custom servers) are preserved
         // verbatim instead of being clobbered with stale cached values.
         var current = _services.Settings.Load();
-        _services.Settings.Save(new AppSettings
+        _services.Settings.Save(current with
         {
             Theme = SelectedTheme,
             Language = SelectedLanguage?.Culture ?? string.Empty,
             UseMica = UseMica,
-            LastNavSection = current.LastNavSection,
-            TimeoutMilliseconds = current.TimeoutMilliseconds,
-            ConcurrencyLimit = current.ConcurrencyLimit,
-            AttemptsPerProbe = current.AttemptsPerProbe,
-            AutoUpdateListOnStartup = current.AutoUpdateListOnStartup,
             CheckForAppUpdatesOnStartup = CheckForAppUpdatesOnStartup,
             OutboundProxyType = OutboundProxyType,
             OutboundProxyHost = OutboundProxyHost,
             OutboundProxyPort = OutboundProxyPort,
-            CustomServers = current.CustomServers,
-            SidelinedServerKeys = current.SidelinedServerKeys,
-            ActiveProfileId = current.ActiveProfileId,
-            Profiles = current.Profiles,
-            ApplyHistory = current.ApplyHistory,
         });
     }
 }

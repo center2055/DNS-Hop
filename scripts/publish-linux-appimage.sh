@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 PACKAGE_SCRIPT="$SCRIPT_DIR/package-linux-appimage.sh"
 PUBLISH_DIR="$ROOT_DIR/artifacts/publish-linux-x64-appimage"
-OUTPUT_APPIMAGE="$ROOT_DIR/artifacts/DNSHop-linux-x86_64.AppImage"
+OUTPUT_APPIMAGE="${1:-$ROOT_DIR/artifacts/DNSHop-linux-x86_64.AppImage}"
 ICON_SOURCE="$ROOT_DIR/assets/DNSHopLogo.png"
 mkdir -p "$PUBLISH_DIR"
 

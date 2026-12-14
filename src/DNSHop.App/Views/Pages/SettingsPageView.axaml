@@ -24,7 +24,13 @@
         <ui:SettingsExpander.Footer>
           <ComboBox MinWidth="220" Width="220"
                     ItemsSource="{Binding AvailableThemes}"
-                    SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" />
+                    SelectedItem="{Binding SelectedTheme, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{l10n:LocalizeValue Prefix=Settings.Appearance.Theme}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
         </ui:SettingsExpander.Footer>
       </ui:SettingsExpander>
 
@@ -57,7 +63,13 @@
         <ui:SettingsExpander.Footer>
           <ComboBox MinWidth="220" Width="220"
                     ItemsSource="{Binding AvailableProxyTypes}"
-                    SelectedItem="{Binding OutboundProxyType, Mode=TwoWay}" />
+                    SelectedItem="{Binding OutboundProxyType, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{l10n:LocalizeValue Prefix=Proxy}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
         </ui:SettingsExpander.Footer>
         <ui:SettingsExpanderItem Content="{l10n:Localize Key=Settings.Network.ProxyHost}">
           <ui:SettingsExpanderItem.Footer>

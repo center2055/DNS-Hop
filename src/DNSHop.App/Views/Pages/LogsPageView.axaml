@@ -53,9 +53,7 @@
       <CheckBox Content="INFO" IsChecked="{Binding ShowInfo, Mode=TwoWay}" />
       <CheckBox Content="WARN" IsChecked="{Binding ShowWarn, Mode=TwoWay}" />
       <CheckBox Content="ERROR" IsChecked="{Binding ShowError, Mode=TwoWay}" />
-      <TextBlock VerticalAlignment="Center" Classes="Caption">
-        <Run Text="Showing " /><Run Text="{Binding Entries.Count}" /><Run Text=" of " /><Run Text="{Binding TotalLines}" /><Run Text=" lines" />
-      </TextBlock>
+      <TextBlock VerticalAlignment="Center" Classes="Caption" Text="{Binding LinesSummary}" />
       <TextBlock VerticalAlignment="Center" Classes="Caption"
                  Text="{Binding ExportStatus}"
                  IsVisible="{Binding ExportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

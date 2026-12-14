@@ -21,15 +21,18 @@
         ExtendClientAreaChromeHints="PreferSystemChrome"
         Title="{l10n:Localize Key=App.Title}">
 
+  <!-- The built-in Settings item gets its text from FluentAvalonia's own strings, which follow the
+       system locale rather than the app language, so Settings is a footer section like the others. -->
   <ui:NavigationView x:Name="Nav"
                      PaneDisplayMode="Left"
                      IsBackButtonVisible="False"
-                     IsSettingsVisible="True"
+                     IsSettingsVisible="False"
                      IsPaneToggleButtonVisible="True"
                      OpenPaneLength="260"
                      CompactPaneLength="48"
                      Background="Transparent"
                      MenuItemsSource="{Binding Sections}"
+                     FooterMenuItemsSource="{Binding FooterSections}"
                      SelectedItem="{Binding SelectedSection, Mode=TwoWay}"
                      PaneTitle="{l10n:Localize Key=App.Title}">
 
@@ -37,7 +40,8 @@
       <DataTemplate x:DataType="vm:NavSection">
         <ui:NavigationViewItem Content="{Binding Label}" Tag="{Binding Key}">
           <ui:NavigationViewItem.IconSource>
-            <ui:FontIconSource Glyph="{Binding Glyph}" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="16" />
+            <!-- The font FluentAvalonia bundles. System icon fonts such as Segoe Fluent Icons only exist on Windows. -->
+            <ui:FontIconSource Glyph="{Binding Glyph}" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="16" />
           </ui:NavigationViewItem.IconSource>
         </ui:NavigationViewItem>
       </DataTemplate>

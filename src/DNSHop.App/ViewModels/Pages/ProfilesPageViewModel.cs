@@ -169,22 +169,8 @@ internal sealed partial class ProfilesPageViewModel : PageViewModel
     private void Persist()
     {
         var current = _services.Settings.Load();
-        _services.Settings.Save(new AppSettings
+        _services.Settings.Save(current with
         {
-            Theme = current.Theme,
-            Language = current.Language,
-            UseMica = current.UseMica,
-            LastNavSection = current.LastNavSection,
-            TimeoutMilliseconds = current.TimeoutMilliseconds,
-            ConcurrencyLimit = current.ConcurrencyLimit,
-            AttemptsPerProbe = current.AttemptsPerProbe,
-            AutoUpdateListOnStartup = current.AutoUpdateListOnStartup,
-            CheckForAppUpdatesOnStartup = current.CheckForAppUpdatesOnStartup,
-            OutboundProxyType = current.OutboundProxyType,
-            OutboundProxyHost = current.OutboundProxyHost,
-            OutboundProxyPort = current.OutboundProxyPort,
-            CustomServers = current.CustomServers,
-            SidelinedServerKeys = current.SidelinedServerKeys,
             ActiveProfileId = _services.AppState.ActiveProfileId,
             Profiles = Custom.ToArray(),
             ApplyHistory = _services.AppState.ApplyHistory.ToArray(),

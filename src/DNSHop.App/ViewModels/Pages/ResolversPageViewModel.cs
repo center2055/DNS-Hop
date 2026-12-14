@@ -117,7 +117,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
         Draft = new CustomDnsDraft
         {
             Protocol = CustomDnsProtocol.UdpTcp,
-            Provider = "Custom DNS",
+            Provider = Localization["Resolvers.Custom.DefaultProvider"],
             Port = 53,
         };
         AddError = string.Empty;
@@ -153,7 +153,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
         var key = BuildServerKey(server);
         if (existing.Any(s => string.Equals(BuildServerKey(s), key, StringComparison.OrdinalIgnoreCase)))
         {
-            AddError = "An endpoint with this address is already in your custom list.";
+            AddError = Localization["Resolvers.Custom.Error.Duplicate"];
             return;
         }
         existing.Add(server);
@@ -326,25 +326,10 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
 
     private void Persist(AppSettings current, DnsServerDefinition[] customServers, string[]? sidelinedOverride = null)
     {
-        _services.Settings.Save(new AppSettings
+        _services.Settings.Save(current with
         {
-            Theme = current.Theme,
-            Language = current.Language,
-            UseMica = current.UseMica,
-            LastNavSection = current.LastNavSection,
-            TimeoutMilliseconds = current.TimeoutMilliseconds,
-            ConcurrencyLimit = current.ConcurrencyLimit,
-            AttemptsPerProbe = current.AttemptsPerProbe,
-            AutoUpdateListOnStartup = current.AutoUpdateListOnStartup,
-            CheckForAppUpdatesOnStartup = current.CheckForAppUpdatesOnStartup,
-            OutboundProxyType = current.OutboundProxyType,
-            OutboundProxyHost = current.OutboundProxyHost,
-            OutboundProxyPort = current.OutboundProxyPort,
             CustomServers = customServers,
             SidelinedServerKeys = sidelinedOverride ?? current.SidelinedServerKeys,
-            ActiveProfileId = current.ActiveProfileId,
-            Profiles = current.Profiles,
-            ApplyHistory = current.ApplyHistory,
         });
     }
 
@@ -394,11 +379,11 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
         }
     }
 
-    private static bool TryBuildCustomServer(CustomDnsDraft draft, out DnsServerDefinition server, out string error)
+    private bool TryBuildCustomServer(CustomDnsDraft draft, out DnsServerDefinition server, out string error)
     {
         server = default!;
         error = string.Empty;
-        var provider = string.IsNullOrWhiteSpace(draft.Provider) ? "Custom DNS" : draft.Provider!.Trim();
+        var provider = string.IsNullOrWhiteSpace(draft.Provider) ? Localization["Resolvers.Custom.DefaultProvider"] : draft.Provider!.Trim();
 
         switch (draft.Protocol)
         {
@@ -407,7 +392,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
                 var addr = (draft.Endpoint ?? string.Empty).Trim();
                 if (!IPAddress.TryParse(addr, out var _))
                 {
-                    error = "Enter a valid IPv4 or IPv6 address (e.g. 1.1.1.1).";
+                    error = Localization["Resolvers.Custom.Error.InvalidIp"];
                     return false;
                 }
                 var port = draft.Port is >= 1 and <= 65535 ? draft.Port : 53;
@@ -420,7 +405,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
                 if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)
                     || !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
                 {
-                    error = "Enter a full https:// URL (e.g. https://cloudflare-dns.com/dns-query).";
+                    error = Localization["Resolvers.Custom.Error.InvalidUrl"];
                     return false;
                 }
                 server = DnsServerDefinition.CreateDoh(uri.AbsoluteUri, provider);
@@ -431,7 +416,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
                 var addr = (draft.Endpoint ?? string.Empty).Trim();
                 if (string.IsNullOrWhiteSpace(addr))
                 {
-                    error = "Enter the DoT endpoint hostname or IP.";
+                    error = Localization["Resolvers.Custom.Error.DotHost"];
                     return false;
                 }
                 var tls = string.IsNullOrWhiteSpace(draft.DotTlsHost) ? addr : draft.DotTlsHost!.Trim();
@@ -444,7 +429,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
                 var host = (draft.Endpoint ?? string.Empty).Trim();
                 if (string.IsNullOrWhiteSpace(host))
                 {
-                    error = "Enter the DoQ endpoint hostname or IP (e.g. dns.adguard-dns.com).";
+                    error = Localization["Resolvers.Custom.Error.DoqHost"];
                     return false;
                 }
                 var tls = string.IsNullOrWhiteSpace(draft.DotTlsHost) ? host : draft.DotTlsHost!.Trim();
@@ -454,7 +439,7 @@ internal sealed partial class ResolversPageViewModel : PageViewModel
             }
         }
 
-        error = "Unsupported protocol.";
+        error = Localization["Resolvers.Custom.Error.Protocol"];
         return false;
     }
 
@@ -529,7 +514,7 @@ public sealed partial class CustomDnsDraft : ObservableObject
     private CustomDnsProtocol _protocol = CustomDnsProtocol.UdpTcp;
 
     [ObservableProperty]
-    private string? _provider = "Custom DNS";
+    private string? _provider;
 
     [ObservableProperty]
     private string? _endpoint;

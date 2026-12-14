@@ -125,7 +125,7 @@
         <Border Classes="CardSecondary">
           <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
             <StackPanel Grid.Column="0">
-              <TextBlock Text="Tested" Classes="Caption" />
+              <TextBlock Text="{l10n:Localize Key=Results.Tested}" Classes="Caption" />
               <TextBlock Text="{Binding TotalCount}" FontSize="22" FontWeight="SemiBold" />
             </StackPanel>
             <StackPanel Grid.Column="1">
@@ -146,28 +146,34 @@
         <StackPanel Orientation="Horizontal" Spacing="8">
           <Button Content="{l10n:Localize Key=Results.ExportCsv}" Command="{Binding ExportCsvCommand}" />
           <Button Content="{l10n:Localize Key=Results.ExportJson}" Command="{Binding ExportJsonCommand}" />
-          <Button Content="Copy chart" Command="{Binding CopyChartCommand}" />
+          <Button Content="{l10n:Localize Key=Results.CopyChart}" Command="{Binding CopyChartCommand}" />
         </StackPanel>
 
         <TextBlock Text="{Binding ExportStatus}" Classes="Caption"
                    IsVisible="{Binding ExportStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
-        <TextBlock Classes="GroupHeader" Text="All resolvers" />
+        <TextBlock Classes="GroupHeader" Text="{l10n:Localize Key=Results.AllResolvers}" />
 
         <Border Classes="CardSecondary">
           <Grid ColumnDefinitions="Auto,180,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="8">
-            <TextBlock Grid.Row="0" Grid.Column="0" Text="Sort by" VerticalAlignment="Center" Classes="Caption" />
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="{l10n:Localize Key=Common.SortBy}" VerticalAlignment="Center" Classes="Caption" />
             <ComboBox Grid.Row="0" Grid.Column="1"
                       ItemsSource="{Binding AvailableSortModes}"
-                      SelectedItem="{Binding SortMode, Mode=TwoWay}" />
+                      SelectedItem="{Binding SortMode, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{l10n:LocalizeValue Prefix=Results.Metric}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
             <TextBox Grid.Row="0" Grid.Column="2"
                      Text="{Binding SearchText, Mode=TwoWay}"
                      Watermark="{l10n:Localize Key=Resolvers.Filter}" />
             <WrapPanel Grid.Row="1" Grid.ColumnSpan="3" Orientation="Horizontal" ItemSpacing="14" ItemHeight="32">
-              <CheckBox Content="Hide dead" IsChecked="{Binding HideDead, Mode=TwoWay}" />
-              <CheckBox Content="Hide redirecting" IsChecked="{Binding HideRedirecting, Mode=TwoWay}" />
-              <CheckBox Content="DNSSEC only" IsChecked="{Binding DnssecOnly, Mode=TwoWay}" />
-              <CheckBox Content="Hide poisoned" IsChecked="{Binding HidePoisoned, Mode=TwoWay}" />
+              <CheckBox Content="{l10n:Localize Key=Results.Filter.HideDead}" IsChecked="{Binding HideDead, Mode=TwoWay}" />
+              <CheckBox Content="{l10n:Localize Key=Results.Filter.HideRedirecting}" IsChecked="{Binding HideRedirecting, Mode=TwoWay}" />
+              <CheckBox Content="{l10n:Localize Key=Results.Filter.DnssecOnly}" IsChecked="{Binding DnssecOnly, Mode=TwoWay}" />
+              <CheckBox Content="{l10n:Localize Key=Results.Filter.HidePoisoned}" IsChecked="{Binding HidePoisoned, Mode=TwoWay}" />
             </WrapPanel>
           </Grid>
         </Border>
@@ -175,19 +181,20 @@
         <StackPanel Orientation="Horizontal" Spacing="20" Margin="2,0,0,0">
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource BarCachedBrush}" VerticalAlignment="Center" />
-            <TextBlock Text="Cached" Classes="Caption" VerticalAlignment="Center" />
+            <TextBlock Text="{l10n:Localize Key=Results.Metric.Cached}" Classes="Caption" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource BarUncachedBrush}" VerticalAlignment="Center" />
-            <TextBlock Text="Uncached" Classes="Caption" VerticalAlignment="Center" />
+            <TextBlock Text="{l10n:Localize Key=Results.Metric.Uncached}" Classes="Caption" VerticalAlignment="Center" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="7">
             <Border Width="11" Height="11" CornerRadius="2" Background="{DynamicResource BarDotComBrush}" VerticalAlignment="Center" />
-            <TextBlock Text="DotCom" Classes="Caption" VerticalAlignment="Center" />
+            <TextBlock Text="{l10n:Localize Key=Results.Metric.DotCom}" Classes="Caption" VerticalAlignment="Center" />
           </StackPanel>
         </StackPanel>
 
-        <ItemsControl ItemsSource="{Binding Rows}">
+        <!-- Shared size scope: the right-hand columns take the widest row's width, so every row's bars start at the same place. -->
+        <ItemsControl ItemsSource="{Binding Rows}" Grid.IsSharedSizeScope="True">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
               <StackPanel Spacing="4" />
@@ -202,11 +209,19 @@
                 <Border.ContextFlyout>
                   <MenuFlyout>
                     <MenuItem Header="{l10n:Localize Key=Resolvers.Action.CopyIp}" Command="{Binding CopyAddressCommand}" />
-                    <MenuItem Header="Copy endpoint" Command="{Binding CopyEndpointCommand}" />
-                    <MenuItem Header="Copy provider" Command="{Binding CopyProviderCommand}" />
+                    <MenuItem Header="{l10n:Localize Key=Results.Action.CopyEndpoint}" Command="{Binding CopyEndpointCommand}" />
+                    <MenuItem Header="{l10n:Localize Key=Common.CopyProvider}" Command="{Binding CopyProviderCommand}" />
                   </MenuFlyout>
                 </Border.ContextFlyout>
-                <Grid ColumnDefinitions="Auto,2*,3*,Auto,Auto,Auto" ColumnSpacing="14" VerticalAlignment="Center">
+                <Grid ColumnSpacing="14" VerticalAlignment="Center">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="3*" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ResultAverage" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ResultBadges" />
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="ResultApply" />
+                  </Grid.ColumnDefinitions>
                   <Border Grid.Column="0"
                           Classes="StatusDot"
                           Classes.Healthy="{Binding IsHealthy}"
@@ -223,20 +238,20 @@
                         <Grid ColumnDefinitions="Auto,60" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="3">
                           <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Spacing="7">
                             <Border Width="9" Height="9" CornerRadius="2" Background="{DynamicResource BarCachedBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Cached" />
+                            <TextBlock Text="{l10n:Localize Key=Results.Metric.Cached}" />
                           </StackPanel>
                           <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CachedDisplay}" TextAlignment="Right" />
                           <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal" Spacing="7">
                             <Border Width="9" Height="9" CornerRadius="2" Background="{DynamicResource BarUncachedBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="Uncached" />
+                            <TextBlock Text="{l10n:Localize Key=Results.Metric.Uncached}" />
                           </StackPanel>
                           <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding UncachedDisplay}" TextAlignment="Right" />
                           <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal" Spacing="7">
                             <Border Width="9" Height="9" CornerRadius="2" Background="{DynamicResource BarDotComBrush}" VerticalAlignment="Center" />
-                            <TextBlock Text="DotCom" />
+                            <TextBlock Text="{l10n:Localize Key=Results.Metric.DotCom}" />
                           </StackPanel>
                           <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DotComDisplay}" TextAlignment="Right" />
-                          <TextBlock Grid.Row="3" Grid.Column="0" Text="Average" Classes="Caption" VerticalAlignment="Center" />
+                          <TextBlock Grid.Row="3" Grid.Column="0" Text="{l10n:Localize Key=Results.Metric.Average}" Classes="Caption" VerticalAlignment="Center" />
                           <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding AverageDisplay}" TextAlignment="Right" FontWeight="SemiBold" />
                         </Grid>
                       </StackPanel>
@@ -266,7 +281,7 @@
                     <Border Classes="Badge" IsVisible="{Binding SupportsDnssec}">
                       <TextBlock Text="DNSSEC" />
                     </Border>
-                    <Border Classes="Badge" IsVisible="{Binding SupportsEcs}" ToolTip.Tip="Honours EDNS Client Subnet">
+                    <Border Classes="Badge" IsVisible="{Binding SupportsEcs}" ToolTip.Tip="{l10n:Localize Key=Results.EcsTooltip}">
                       <TextBlock Text="ECS" />
                     </Border>
                   </StackPanel>

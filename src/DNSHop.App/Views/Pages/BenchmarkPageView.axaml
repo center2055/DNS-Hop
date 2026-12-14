@@ -33,7 +33,7 @@
 
           <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
             <StackPanel Grid.Column="0">
-              <TextBlock Text="Resolvers" Classes="Caption" />
+              <TextBlock Text="{l10n:Localize Key=Resolvers.Title}" Classes="Caption" />
               <TextBlock FontSize="28" FontWeight="SemiBold">
                 <Run Text="{Binding ServersCompleted}" /><Run Text=" / " /><Run Text="{Binding ServersTotal}" />
               </TextBlock>
@@ -47,7 +47,7 @@
               <TextBlock Text="{Binding Elapsed}" FontSize="28" FontWeight="SemiBold" />
             </StackPanel>
             <StackPanel Grid.Column="3">
-              <TextBlock Text="ETA" Classes="Caption" />
+              <TextBlock Text="{l10n:Localize Key=Benchmark.Eta}" Classes="Caption" />
               <TextBlock Text="{Binding Eta}" FontSize="28" FontWeight="SemiBold" />
             </StackPanel>
           </Grid>
@@ -78,7 +78,13 @@
         <ui:SettingsExpander.Footer>
           <ComboBox MinWidth="140"
                     ItemsSource="{Binding AvailableIpVersions}"
-                    SelectedItem="{Binding IpVersionFilter, Mode=TwoWay}" />
+                    SelectedItem="{Binding IpVersionFilter, Mode=TwoWay}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{l10n:LocalizeValue Prefix=Benchmark.Options.IpVersion}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
         </ui:SettingsExpander.Footer>
       </ui:SettingsExpander>
 

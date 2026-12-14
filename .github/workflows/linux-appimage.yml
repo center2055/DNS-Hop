@@ -37,14 +37,15 @@ jobs:
       - name: Make scripts executable
         run: chmod +x scripts/package-linux-appimage.sh scripts/publish-linux-appimage.sh scripts/publish-linux-x64.sh
 
+      # The .zsync records the AppImage's file name, so a tagged build is given its release name
+      # from the start instead of being renamed afterwards.
       - name: Publish AppImage
-        run: ./scripts/publish-linux-appimage.sh
-
-      - name: Rename AppImage with tag suffix
-        if: startsWith(github.ref, 'refs/tags/v')
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          mv artifacts/DNSHop-linux-x86_64.AppImage "artifacts/DNS-Hop-AppImage-${TAG}-x86_64.AppImage"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            ./scripts/publish-linux-appimage.sh "artifacts/DNS-Hop-AppImage-${GITHUB_REF_NAME}-x86_64.AppImage"
+          else
+            ./scripts/publish-linux-appimage.sh
+          fi
 
       - name: Generate checksum
         run: |
@@ -63,6 +64,7 @@ jobs:
             artifacts/DNSHop-linux-x86_64.AppImage
             artifacts/DNS-Hop-AppImage-*-x86_64.AppImage
             artifacts/*.sha256
+            artifacts/*.zsync
 
       - name: Attach to GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
@@ -71,6 +73,7 @@ jobs:
           files: |
             artifacts/DNS-Hop-AppImage-*-x86_64.AppImage
             artifacts/DNS-Hop-AppImage-*-x86_64.AppImage.sha256
+            artifacts/DNS-Hop-AppImage-*-x86_64.AppImage.zsync
           fail_on_unmatched_files: true
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -142,10 +145,11 @@ jobs:
           name: dns-hop-linux-appimage
           path: artifacts
 
+      # fuse3 only for fusermount3. libfuse2 is left out on purpose: the AppImage must start without it.
       - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends xvfb x11-utils firejail libfuse2
+          sudo apt-get install -y --no-install-recommends xvfb x11-utils firejail fuse3
 
       - name: Pick AppImage filename
         id: pick

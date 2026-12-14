@@ -11,16 +11,18 @@ OUTPUT_APPIMAGE="$(mkdir -p "$(dirname "$2")" && cd "$(dirname "$2")" && pwd)/$(
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ICON_SOURCE="${3:-$SCRIPT_DIR/../assets/DNSHopLogo.png}"
 TOOLS_DIR="$HOME/.cache/dnshop-appimage-tools"
-APPIMAGETOOL="$TOOLS_DIR/appimagetool-x86_64.AppImage"
+APPIMAGETOOL="$TOOLS_DIR/appimagetool-static-runtime-x86_64.AppImage"
 APPDIR="$(mktemp -d "${TMPDIR:-/tmp}/dnshop-appdir.XXXXXX")"
 DESKTOP_ID="io.github.center2055.dnshop"
-APPIMAGETOOL_URL="https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage"
-
-REPACK_DIR=""
+# The maintained appimagetool embeds the static type 2 runtime, so the AppImage does not need
+# libfuse2 on the user's system. The old AppImageKit build used a runtime that did.
+APPIMAGETOOL_URL="https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+# Lets AppImageUpdate fetch only the changed blocks from the latest release. The wildcard stands
+# for the version in the release asset's name.
+UPDATE_INFORMATION="gh-releases-zsync|center2055|DNS-Hop|latest|DNS-Hop-AppImage-*-x86_64.AppImage.zsync"
 
 cleanup() {
   rm -rf "$APPDIR"
-  [[ -n "$REPACK_DIR" ]] && rm -rf "$REPACK_DIR"
 }
 
 trap cleanup EXIT
@@ -116,21 +118,21 @@ cat > "$APPDIR/usr/share/metainfo/$DESKTOP_ID.appdata.xml" <<EOF
 </component>
 EOF
 
-ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" "$APPDIR" "$OUTPUT_APPIMAGE"
+# The AppImage runs as whoever starts it, so everything in it has to be readable by every user.
+# That includes the AppDir itself: mktemp -d creates it as 0700 and its mode becomes the mode of
+# the AppImage's root, which is what the firejail sandbox AppImageHub uses refuses with
+# "AppRun: Permission denied".
+chmod -R a+rX "$APPDIR"
 
-# Unpack what was just built and pack it again. The contents are identical either way
-# (same permissions, ownership, compression and offset), but the image straight out of
-# the first pass is refused by the firejail sandbox that AppImageHub runs before listing
-# an app: it fails with "AppRun: Permission denied" before any of our code executes,
-# while the repacked image runs normally. The underlying reason is not understood, so
-# gui-window-test.sh exercises that sandbox on every build to catch it regressing.
-REPACK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/dnshop-repack.XXXXXX")"
+# appimagetool writes the .zsync into its working directory, so run it next to the AppImage.
 (
-  cd "$REPACK_DIR"
-  "$OUTPUT_APPIMAGE" --appimage-extract >/dev/null
-  ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" squashfs-root "$REPACK_DIR/repacked.AppImage"
+  cd "$(dirname "$OUTPUT_APPIMAGE")"
+  ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$APPIMAGETOOL" -u "$UPDATE_INFORMATION" "$APPDIR" "$OUTPUT_APPIMAGE"
 )
-mv "$REPACK_DIR/repacked.AppImage" "$OUTPUT_APPIMAGE"
-chmod +x "$OUTPUT_APPIMAGE"
+
+if [[ ! -f "$OUTPUT_APPIMAGE.zsync" ]]; then
+  echo "appimagetool did not write $OUTPUT_APPIMAGE.zsync" >&2
+  exit 1
+fi
 
 echo "Built $OUTPUT_APPIMAGE"

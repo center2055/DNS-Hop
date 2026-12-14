@@ -2,7 +2,8 @@ using DNSHop.App.Models;
 
 namespace DNSHop.App.Services;
 
-internal sealed class AppSettings
+// A record so writers can save `current with { ... }` and keep every field they do not own.
+internal sealed record AppSettings
 {
     public string Theme { get; init; } = "System";
 

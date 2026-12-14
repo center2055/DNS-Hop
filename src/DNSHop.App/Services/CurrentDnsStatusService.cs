@@ -12,6 +12,8 @@ using System.Threading.Tasks;
 
 namespace DNSHop.App.Services;
 
+// Status, role, mode and note values below are not display text. The pages show them through the
+// Network.Value and Network.Note translation keys, and anything without a key appears as is.
 internal sealed class CurrentDnsStatusService
 {
     private static readonly Regex ServerLineRegex = new(@"^\s*Server:\s*(.+)$", RegexOptions.Multiline | RegexOptions.Compiled);
@@ -51,7 +53,7 @@ internal sealed class CurrentDnsStatusService
                 InterfaceName = networkInterface.Name,
                 Status = networkInterface.OperationalStatus.ToString(),
                 TrafficRole = networkInterface.OperationalStatus == OperationalStatus.Up && !string.IsNullOrWhiteSpace(gateways)
-                    ? "Active route"
+                    ? "ActiveRoute"
                     : "Other",
                 GatewaySummary = string.IsNullOrWhiteSpace(gateways) ? "None" : gateways,
                 Ipv4Mode = ipv4Mode,
@@ -79,12 +81,12 @@ internal sealed class CurrentDnsStatusService
         string activeInterfaces = string.Join(
             ", ",
             adapters
-                .Where(static adapter => string.Equals(adapter.TrafficRole, "Active route", StringComparison.Ordinal))
+                .Where(static adapter => string.Equals(adapter.TrafficRole, "ActiveRoute", StringComparison.Ordinal))
                 .Select(static adapter => adapter.InterfaceName));
 
         if (string.IsNullOrWhiteSpace(activeInterfaces))
         {
-            activeInterfaces = "No active routed adapter detected";
+            activeInterfaces = "NoActiveAdapter";
         }
 
         return new CurrentDnsSnapshot
@@ -288,7 +290,7 @@ internal sealed class CurrentDnsStatusService
         if (PlatformEnvironment.IsWsl())
         {
             return PlatformEnvironment.WslGeneratesResolvConf()
-                ? "Auto (WSL)"
+                ? "AutoWsl"
                 : "Static";
         }
 
@@ -396,22 +398,22 @@ internal sealed class CurrentDnsStatusService
     {
         if (OperatingSystem.IsWindows())
         {
-            return "Windows can prefer IPv6 DNS when it is present. Browsers with Secure DNS / DoH can also bypass the system resolver entirely.";
+            return "Windows";
         }
 
         if (PlatformEnvironment.IsWsl())
         {
             return PlatformEnvironment.WslGeneratesResolvConf()
-                ? "WSL can regenerate /etc/resolv.conf on restart until /etc/wsl.conf sets generateResolvConf=false. Browsers with Secure DNS / DoH can also bypass the system resolver entirely."
-                : "WSL is using a manually managed /etc/resolv.conf. Browsers with Secure DNS / DoH can also bypass the system resolver entirely.";
+                ? "WslGenerated"
+                : "WslManaged";
         }
 
         if (OperatingSystem.IsLinux())
         {
-            return "Linux resolver state can come from NetworkManager, systemd-resolved, or /etc/resolv.conf. Browsers with Secure DNS / DoH can also bypass the system resolver entirely.";
+            return "Linux";
         }
 
-        return $"{PlatformEnvironment.DisplayName} resolver detection is best-effort. Browsers with Secure DNS / DoH can also bypass the system resolver entirely.";
+        return "Other";
     }
 
     private static string? MatchValue(Regex regex, string input)

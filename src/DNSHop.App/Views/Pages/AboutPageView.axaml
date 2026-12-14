@@ -42,7 +42,7 @@
 
       <ui:SettingsExpander Header="Discord" IconSource="People">
         <ui:SettingsExpander.Footer>
-          <Button Content="Open Discord" Command="{Binding OpenDiscordCommand}" />
+          <Button Content="{l10n:Localize Key=About.OpenDiscord}" Command="{Binding OpenDiscordCommand}" />
         </ui:SettingsExpander.Footer>
       </ui:SettingsExpander>
 
@@ -52,7 +52,7 @@
                              Foreground="#FF5E5B" />
         </ui:SettingsExpander.IconSource>
         <ui:SettingsExpander.Footer>
-          <Button Content="Open Ko-fi" Command="{Binding OpenKoFiCommand}" />
+          <Button Content="{l10n:Localize Key=About.OpenKoFi}" Command="{Binding OpenKoFiCommand}" />
         </ui:SettingsExpander.Footer>
       </ui:SettingsExpander>
 
@@ -62,7 +62,7 @@
                              Foreground="#229ED9" />
         </ui:SettingsExpander.IconSource>
         <ui:SettingsExpander.Footer>
-          <Button Content="Open Telegram" Command="{Binding OpenTelegramCommand}" />
+          <Button Content="{l10n:Localize Key=About.OpenTelegram}" Command="{Binding OpenTelegramCommand}" />
         </ui:SettingsExpander.Footer>
       </ui:SettingsExpander>
 
@@ -76,12 +76,12 @@
             </Canvas>
           </Viewbox>
           <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
-            <TextBlock Text="Donate (Bitcoin)" FontWeight="SemiBold" />
+            <TextBlock Text="{l10n:Localize Key=About.DonateBitcoin}" FontWeight="SemiBold" />
             <SelectableTextBlock Text="{Binding DonationAddress}" Classes="Muted"
                                  FontSize="12" FontFamily="Consolas, Menlo, monospace"
                                  TextWrapping="Wrap" />
           </StackPanel>
-          <Button Grid.Column="2" Content="Copy address" VerticalAlignment="Center"
+          <Button Grid.Column="2" Content="{l10n:Localize Key=Common.CopyAddress}" VerticalAlignment="Center"
                   Command="{Binding CopyDonationAddressCommand}" />
         </Grid>
       </Border>

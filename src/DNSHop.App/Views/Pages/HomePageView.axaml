@@ -20,7 +20,8 @@
                   Severity="Informational"
                   Title="{Binding UpdateLabel}"
                   Message="{l10n:Localize Key=Home.Update.Install}"
-                  IsClosable="True" />
+                  IsClosable="True"
+                  TemplateApplied="OnUpdateBannerTemplateApplied" />
 
       <!-- Hero row: resolver identity + quick system facts -->
       <Grid ColumnDefinitions="2*,*" ColumnSpacing="16">
@@ -35,7 +36,7 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
               <TextBlock Text="{l10n:Localize Key=Home.CurrentDns.Title}"
                          Classes="Caption" />
-              <TextBlock Text="{Binding CurrentResolver}"
+              <TextBlock Text="{l10n:LocalizeValue Path=CurrentResolver, Prefix=Network.Value}"
                          FontSize="24" FontWeight="SemiBold"
                          TextTrimming="CharacterEllipsis" />
               <TextBlock Text="{Binding CurrentAdapter}"
@@ -69,12 +70,12 @@
         <Button Classes="RowButton" Command="{Binding GoToBenchmarkCommand}">
           <Border Classes="SettingRow">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
-              <ui:FontIcon Grid.Column="0" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="20" />
+              <ui:FontIcon Grid.Column="0" Glyph="&#xEC4A;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="20" />
               <StackPanel Grid.Column="1" Spacing="2">
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.RunBenchmark}" FontWeight="SemiBold" />
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.RunBenchmark.Description}" Classes="Caption" TextWrapping="Wrap" />
               </StackPanel>
-              <ui:FontIcon Grid.Column="2" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+              <ui:FontIcon Grid.Column="2" Glyph="&#xE76C;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </Grid>
           </Border>
         </Button>
@@ -82,12 +83,12 @@
         <Button Classes="RowButton" Command="{Binding ApplyBestCommand}">
           <Border Classes="SettingRow">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
-              <ui:FontIcon Grid.Column="0" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="20" />
+              <ui:FontIcon Grid.Column="0" Glyph="&#xE73E;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="20" FlowDirection="LeftToRight" />
               <StackPanel Grid.Column="1" Spacing="2">
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.ApplyBest}" FontWeight="SemiBold" />
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.ApplyBest.Description}" Classes="Caption" TextWrapping="Wrap" />
               </StackPanel>
-              <ui:FontIcon Grid.Column="2" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+              <ui:FontIcon Grid.Column="2" Glyph="&#xE76C;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </Grid>
           </Border>
         </Button>
@@ -96,14 +97,14 @@
                 IsEnabled="{Binding !IsLeakTestRunning}">
           <Border Classes="SettingRow">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
-              <ui:FontIcon Grid.Column="0" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="20" />
+              <ui:FontIcon Grid.Column="0" Glyph="&#xEA18;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="20" />
               <StackPanel Grid.Column="1" Spacing="2">
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.CheckTampering}" FontWeight="SemiBold" />
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.CheckTampering.Description}" Classes="Caption" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding LeakTestStatus}" Classes="Caption"
                            IsVisible="{Binding LeakTestStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
-              <ui:FontIcon Grid.Column="2" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+              <ui:FontIcon Grid.Column="2" Glyph="&#xE76C;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </Grid>
           </Border>
         </Button>
@@ -112,12 +113,12 @@
                 IsVisible="{Binding CanRestorePrevious}">
           <Border Classes="SettingRow">
             <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14" VerticalAlignment="Center">
-              <ui:FontIcon Grid.Column="0" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="20" />
+              <ui:FontIcon Grid.Column="0" Glyph="&#xE7A7;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="20" />
               <StackPanel Grid.Column="1" Spacing="2">
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.RestorePrevious}" FontWeight="SemiBold" />
                 <TextBlock Text="{l10n:Localize Key=Home.QuickActions.RestorePrevious.Description}" Classes="Caption" TextWrapping="Wrap" />
               </StackPanel>
-              <ui:FontIcon Grid.Column="2" Glyph="" FontFamily="Segoe Fluent Icons,Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+              <ui:FontIcon Grid.Column="2" Glyph="&#xE76C;" FontFamily="{StaticResource SymbolThemeFontFamily}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
             </Grid>
           </Border>
         </Button>

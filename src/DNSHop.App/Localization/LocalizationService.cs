@@ -188,7 +188,8 @@ public sealed class LocalizationService : ILocalizationService
 
     private static class Binding
     {
-        public const string IndexerName = "Item[]";
+        // Avalonia refreshes an indexer binding only for the property's real name, not WPF's "Item[]".
+        public const string IndexerName = "Item";
     }
 }
 

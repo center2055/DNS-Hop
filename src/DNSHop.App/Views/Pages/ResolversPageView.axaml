@@ -17,20 +17,31 @@
       <TextBox Grid.Column="0"
                Watermark="{l10n:Localize Key=Resolvers.Filter}"
                Text="{Binding FilterText, Mode=TwoWay}" />
-      <Button Grid.Column="1" Content="Add custom" Command="{Binding StartAddCustomCommand}" />
+      <Button Grid.Column="1" Content="{l10n:Localize Key=Resolvers.AddCustom}" Command="{Binding StartAddCustomCommand}" />
       <Button Grid.Column="2" Content="{l10n:Localize Key=Resolvers.Refresh}" Command="{Binding ReloadCommand}" />
       <Button Grid.Column="3" Classes="accent" Content="{l10n:Localize Key=Resolvers.Apply}" Command="{Binding ApplyCommand}" />
     </Grid>
 
     <Border Grid.Row="2" Classes="CardSecondary">
-      <Grid ColumnDefinitions="Auto,180,Auto,Auto,Auto" ColumnSpacing="14" VerticalAlignment="Center">
-        <TextBlock Grid.Column="0" Text="Sort by" VerticalAlignment="Center" Classes="Caption" />
+      <Grid ColumnDefinitions="Auto,180,*" ColumnSpacing="14" VerticalAlignment="Center">
+        <!-- Top-aligned with fixed heights so the label stays level with the dropdown and the first filter line when the filters wrap. -->
+        <TextBlock Grid.Column="0" Text="{l10n:Localize Key=Common.SortBy}" Height="32" LineHeight="32" VerticalAlignment="Top" Classes="Caption" />
         <ComboBox Grid.Column="1"
+                  VerticalAlignment="Top"
                   ItemsSource="{Binding AvailableSortModes}"
-                  SelectedItem="{Binding SortMode, Mode=TwoWay}" />
-        <CheckBox Grid.Column="2" Content="No-logs only" IsChecked="{Binding NoLogsOnly, Mode=TwoWay}" />
-        <CheckBox Grid.Column="3" Content="My region only" IsChecked="{Binding RegionOnly, Mode=TwoWay}" />
-        <CheckBox Grid.Column="4" Content="Included only" IsChecked="{Binding IncludedOnly, Mode=TwoWay}" />
+                  SelectedItem="{Binding SortMode, Mode=TwoWay}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate>
+              <TextBlock Text="{l10n:LocalizeValue Prefix=Resolvers.Column}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <!-- Wraps so longer translations drop to a second line at small window sizes instead of running off the edge. -->
+        <WrapPanel Grid.Column="2" Orientation="Horizontal" ItemSpacing="14" ItemHeight="32" VerticalAlignment="Top">
+          <CheckBox Content="{l10n:Localize Key=Resolvers.Filter.NoLogsOnly}" IsChecked="{Binding NoLogsOnly, Mode=TwoWay}" />
+          <CheckBox Content="{l10n:Localize Key=Resolvers.Filter.RegionOnly}" IsChecked="{Binding RegionOnly, Mode=TwoWay}" />
+          <CheckBox Content="{l10n:Localize Key=Resolvers.Filter.IncludedOnly}" IsChecked="{Binding IncludedOnly, Mode=TwoWay}" />
+        </WrapPanel>
       </Grid>
     </Border>
 
@@ -46,21 +57,21 @@
             <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto,Auto,Auto,Auto" Margin="8" ColumnSpacing="10" VerticalAlignment="Center">
               <Grid.ContextFlyout>
                 <MenuFlyout>
-                  <MenuItem Header="Pin to top" Command="{Binding TogglePinCommand}" />
-                  <MenuItem Header="Copy address" Command="{Binding CopyAddressCommand}" />
-                  <MenuItem Header="Copy provider" Command="{Binding CopyProviderCommand}" />
+                  <MenuItem Header="{l10n:Localize Key=Resolvers.Action.Pin}" Command="{Binding TogglePinCommand}" />
+                  <MenuItem Header="{l10n:Localize Key=Common.CopyAddress}" Command="{Binding CopyAddressCommand}" />
+                  <MenuItem Header="{l10n:Localize Key=Common.CopyProvider}" Command="{Binding CopyProviderCommand}" />
                 </MenuFlyout>
               </Grid.ContextFlyout>
               <CheckBox Grid.Column="0"
                         IsChecked="{Binding IsSidelined, Mode=TwoWay, Converter={x:Static BoolConverters.Not}}"
-                        ToolTip.Tip="Include in benchmark"
+                        ToolTip.Tip="{l10n:Localize Key=Resolvers.IncludeInBenchmark}"
                         VerticalAlignment="Center" />
               <StackPanel Grid.Column="1">
                 <TextBlock Text="{Binding Endpoint}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                 <TextBlock Text="{Binding Provider}" Classes="Caption" />
               </StackPanel>
               <Border Grid.Column="2" Classes="Badge" VerticalAlignment="Center" IsVisible="{Binding IsCustom}">
-                <TextBlock Text="Custom" />
+                <TextBlock Text="{l10n:Localize Key=Resolvers.Badge.Custom}" />
               </Border>
               <Border Grid.Column="3" Classes="Badge" VerticalAlignment="Center" IsVisible="{Binding NoLogs}">
                 <TextBlock Text="{l10n:Localize Key=Resolvers.Column.NoLogs}" />
@@ -72,10 +83,10 @@
                 <TextBlock Text="{l10n:Localize Key=Resolvers.RegionBadge}" />
               </Border>
               <Border Grid.Column="6" Classes="Badge Accent" VerticalAlignment="Center" IsVisible="{Binding IsPinned}">
-                <TextBlock Text="Pinned" />
+                <TextBlock Text="{l10n:Localize Key=Resolvers.Badge.Pinned}" />
               </Border>
               <Button Grid.Column="7"
-                      Content="Remove"
+                      Content="{l10n:Localize Key=Resolvers.Action.Remove}"
                       Padding="10,4"
                       IsVisible="{Binding IsCustom}"
                       Command="{Binding ((vm:ResolversPageViewModel)DataContext).RemoveCustomCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"

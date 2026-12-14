@@ -69,6 +69,8 @@ internal sealed partial class ResultsPageViewModel : PageViewModel
     [ObservableProperty]
     private string _searchText = string.Empty;
 
+    private string? _exportStatusKey;
+
     public ResultsPageViewModel(AppServices services) : base("Results", "Results.Title")
     {
         _services = services;
@@ -90,11 +92,11 @@ internal sealed partial class ResultsPageViewModel : PageViewModel
         try
         {
             var path = await _services.Export.ExportCsvAsync(Results.ToList(), CancellationToken.None).ConfigureAwait(false);
-            ExportStatus = path;
+            ShowExportText(path);
         }
         catch (Exception ex)
         {
-            ExportStatus = ex.Message;
+            ShowExportText(ex.Message);
         }
     }
 
@@ -105,11 +107,11 @@ internal sealed partial class ResultsPageViewModel : PageViewModel
         try
         {
             var path = await _services.Export.ExportJsonAsync(Results.ToList(), CancellationToken.None).ConfigureAwait(false);
-            ExportStatus = path;
+            ShowExportText(path);
         }
         catch (Exception ex)
         {
-            ExportStatus = ex.Message;
+            ShowExportText(ex.Message);
         }
     }
 
@@ -117,15 +119,41 @@ internal sealed partial class ResultsPageViewModel : PageViewModel
     private async Task CopyChartAsync()
     {
         if (!HasResults) { return; }
+        if (!ExportService.HasChartData(Results))
+        {
+            ShowExportMessage("Results.NoChartData");
+            return;
+        }
+
         try
         {
             var copied = await _services.Export.CopyChartToClipboardAsync(Results.ToList(), CancellationToken.None).ConfigureAwait(false);
-            ExportStatus = copied ? "Chart copied to clipboard." : "Clipboard is unavailable on this platform.";
+            ShowExportMessage(copied ? "Results.ChartCopied" : "Results.ClipboardUnavailable");
         }
         catch (Exception ex)
         {
-            ExportStatus = ex.Message;
+            ShowExportText(ex.Message);
         }
+    }
+
+    protected override void OnLocalizationRefresh()
+    {
+        if (_exportStatusKey is not null)
+        {
+            ExportStatus = Localization[_exportStatusKey];
+        }
+    }
+
+    private void ShowExportMessage(string key)
+    {
+        _exportStatusKey = key;
+        ExportStatus = Localization[key];
+    }
+
+    private void ShowExportText(string text)
+    {
+        _exportStatusKey = null;
+        ExportStatus = text;
     }
 
     [RelayCommand]

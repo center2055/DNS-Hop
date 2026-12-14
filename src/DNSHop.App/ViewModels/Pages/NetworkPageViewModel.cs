@@ -36,6 +36,8 @@ internal sealed partial class NetworkPageViewModel : PageViewModel
     [ObservableProperty]
     private string _leakTestLastRun = string.Empty;
 
+    private LeakTestResult? _leakTestResult;
+
     public NetworkPageViewModel(AppServices services) : base("Network", "Network.Title")
     {
         _services = services;
@@ -46,6 +48,20 @@ internal sealed partial class NetworkPageViewModel : PageViewModel
     public override async void OnActivated()
     {
         await RefreshAsync().ConfigureAwait(false);
+    }
+
+    protected override void OnLocalizationRefresh()
+    {
+        if (_leakTestResult is not null)
+        {
+            DescribeLeakTest(_leakTestResult);
+        }
+    }
+
+    private void DescribeLeakTest(LeakTestResult result)
+    {
+        LeakTestStatus = LeakTestStatusText.Describe(result, Localization);
+        LeakTestLastRun = string.Format(Localization["Network.LeakTest.LastRun"], result.CheckedAt.ToLocalTime().ToString("g"));
     }
 
     [RelayCommand]
@@ -84,6 +100,7 @@ internal sealed partial class NetworkPageViewModel : PageViewModel
         }
 
         IsLeakTestRunning = true;
+        _leakTestResult = null;
         LeakTestStatus = Localization["Network.LeakTest.Running"];
 
         try
@@ -94,8 +111,8 @@ internal sealed partial class NetworkPageViewModel : PageViewModel
 
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
-                LeakTestStatus = LeakTestStatusText.Describe(result, Localization);
-                LeakTestLastRun = string.Format(Localization["Network.LeakTest.LastRun"], result.CheckedAt.ToLocalTime().ToString("g"));
+                _leakTestResult = result;
+                DescribeLeakTest(result);
             });
         }
         finally

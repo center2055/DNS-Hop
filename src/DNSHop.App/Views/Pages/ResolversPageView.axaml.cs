@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Data;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
+using DNSHop.App.Localization;
 using DNSHop.App.ViewModels.Pages;
 using FluentAvalonia.UI.Controls;
 using System;
@@ -60,11 +61,12 @@ public partial class ResolversPageView : UserControl
 
     private async Task ShowDialogAsync(ResolversPageViewModel vm)
     {
+        var localization = LocalizationService.Instance;
         var dialog = new ContentDialog
         {
-            Title = "Add a custom DNS endpoint",
-            PrimaryButtonText = "Save",
-            CloseButtonText = "Cancel",
+            Title = localization["Resolvers.Custom.Title"],
+            PrimaryButtonText = localization["Common.Save"],
+            CloseButtonText = localization["Common.Cancel"],
             DefaultButton = ContentDialogButton.Primary,
             Content = BuildForm(vm),
         };
@@ -102,6 +104,7 @@ public partial class ResolversPageView : UserControl
 
     private static StackPanel BuildForm(ResolversPageViewModel vm)
     {
+        var localization = LocalizationService.Instance;
         var protocolCombo = new ComboBox
         {
             ItemsSource = vm.AvailableProtocols,
@@ -110,16 +113,16 @@ public partial class ResolversPageView : UserControl
         };
         protocolCombo.Bind(ComboBox.SelectedItemProperty, new Binding("Draft.Protocol") { Mode = BindingMode.TwoWay, Source = vm });
 
-        var providerBox = new TextBox { Watermark = "Custom DNS" };
+        var providerBox = new TextBox { Watermark = localization["Resolvers.Custom.DefaultProvider"] };
         providerBox.Bind(TextBox.TextProperty, new Binding("Draft.Provider") { Mode = BindingMode.TwoWay, Source = vm });
 
-        var endpointBox = new TextBox { Watermark = "IPv4 / IPv6 (UDP/TCP, DoT) or https URL (DoH)" };
+        var endpointBox = new TextBox { Watermark = localization["Resolvers.Custom.EndpointHint"] };
         endpointBox.Bind(TextBox.TextProperty, new Binding("Draft.Endpoint") { Mode = BindingMode.TwoWay, Source = vm });
 
         var portUpDown = new NumericUpDown { Minimum = 1, Maximum = 65535, Increment = 1 };
         portUpDown.Bind(NumericUpDown.ValueProperty, new Binding("Draft.Port") { Mode = BindingMode.TwoWay, Source = vm });
 
-        var tlsHostBox = new TextBox { Watermark = "e.g. dns.quad9.net" };
+        var tlsHostBox = new TextBox { Watermark = localization["Resolvers.Custom.TlsHostHint"] };
         tlsHostBox.Bind(TextBox.TextProperty, new Binding("Draft.DotTlsHost") { Mode = BindingMode.TwoWay, Source = vm });
 
         var portTlsGrid = new Grid
@@ -128,12 +131,12 @@ public partial class ResolversPageView : UserControl
             ColumnSpacing = 12,
         };
         var portStack = new StackPanel { Spacing = 4 };
-        portStack.Children.Add(new TextBlock { Text = "Port", Classes = { "Caption" } });
+        portStack.Children.Add(new TextBlock { Text = localization["Resolvers.Custom.Port"], Classes = { "Caption" } });
         portStack.Children.Add(portUpDown);
         Grid.SetColumn(portStack, 0);
 
         var tlsStack = new StackPanel { Spacing = 4 };
-        tlsStack.Children.Add(new TextBlock { Text = "DoT TLS host (optional)", Classes = { "Caption" } });
+        tlsStack.Children.Add(new TextBlock { Text = localization["Resolvers.Custom.TlsHost"], Classes = { "Caption" } });
         tlsStack.Children.Add(tlsHostBox);
         Grid.SetColumn(tlsStack, 1);
 
@@ -167,9 +170,9 @@ public partial class ResolversPageView : UserControl
             Spacing = 12,
             MinWidth = 460,
         };
-        AppendField(form, "Protocol", protocolCombo);
-        AppendField(form, "Provider label", providerBox);
-        AppendField(form, "Endpoint", endpointBox);
+        AppendField(form, localization["Resolvers.Column.Protocol"], protocolCombo);
+        AppendField(form, localization["Resolvers.Custom.ProviderLabel"], providerBox);
+        AppendField(form, localization["Resolvers.Column.Endpoint"], endpointBox);
         form.Children.Add(portTlsGrid);
         form.Children.Add(errorText);
 

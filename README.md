@@ -40,6 +40,7 @@ Each release ships:
 | `DNS-Hop-Setup-vX.Y.exe` | Windows installer |
 | `DNS-Hop-Portable-vX.Y.zip` | Windows portable |
 | `DNS-Hop-AppImage-vX.Y-x86_64.AppImage` | Linux AppImage |
+| `DNS-Hop-AppImage-vX.Y-x86_64.AppImage.zsync` | Lets [AppImageUpdate](https://github.com/AppImageCommunity/AppImageUpdate) download only what changed |
 
 ## Build from source
 

@@ -37,6 +37,9 @@ internal sealed partial class LogsPageViewModel : PageViewModel
     private int _totalLines;
 
     [ObservableProperty]
+    private string _linesSummary = string.Empty;
+
+    [ObservableProperty]
     private string _exportStatus = string.Empty;
 
     public LogsPageViewModel(AppServices services) : base("Logs", "Logs.Title")
@@ -49,6 +52,13 @@ internal sealed partial class LogsPageViewModel : PageViewModel
     public override void OnActivated()
     {
         Refresh();
+    }
+
+    protected override void OnLocalizationRefresh() => UpdateLinesSummary();
+
+    private void UpdateLinesSummary()
+    {
+        LinesSummary = string.Format(Localization["Logs.Showing"], Entries.Count, TotalLines);
     }
 
     [RelayCommand]
@@ -79,6 +89,10 @@ internal sealed partial class LogsPageViewModel : PageViewModel
         catch (Exception ex)
         {
             Entries.Add(new LogEntry("ERROR", "Logs", ex.Message, string.Empty));
+        }
+        finally
+        {
+            UpdateLinesSummary();
         }
     }
 

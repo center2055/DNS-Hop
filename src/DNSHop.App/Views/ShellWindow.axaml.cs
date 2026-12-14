@@ -1,12 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Styling;
 using DNSHop.App.ViewModels;
-using FluentAvalonia.UI.Controls;
 using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
@@ -15,10 +15,13 @@ namespace DNSHop.App.Views;
 
 public partial class ShellWindow : Window
 {
+    private Button? _paneToggleButton;
+
     public ShellWindow()
     {
         InitializeComponent();
         DataContextChanged += (_, _) => HookViewModel();
+        Nav.TemplateApplied += OnNavTemplateApplied;
 
         // Initialized fires once the platform window handle exists but before the
         // first frame is presented; calling DWM here avoids a white-title-bar flash.
@@ -38,12 +41,6 @@ public partial class ShellWindow : Window
         // pointer (hamburger menu, etc.) still get their click because OnPointerPressed
         // on the window only fires for unhandled bubbled events.
         AddHandler(PointerPressedEvent, OnTitleBarPointerPressed, RoutingStrategies.Bubble, handledEventsToo: false);
-
-        var nav = this.FindControl<NavigationView>("Nav");
-        if (nav is not null)
-        {
-            nav.ItemInvoked += OnNavItemInvoked;
-        }
     }
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -77,26 +74,53 @@ public partial class ShellWindow : Window
         e.Handled = true;
     }
 
-    private void OnNavItemInvoked(object? sender, NavigationViewItemInvokedEventArgs e)
-    {
-        if (DataContext is not ShellViewModel shell)
-        {
-            return;
-        }
-
-        if (e.IsSettingsInvoked)
-        {
-            shell.GoTo("Settings");
-        }
-    }
-
     private void HookViewModel()
     {
         if (DataContext is ShellViewModel shell)
         {
             shell.PropertyChanged += OnShellPropertyChanged;
+            shell.Localization.CultureChanged += (_, _) => UpdatePaneToggleTip();
             ApplyTheme();
             ApplyBackdrop();
+        }
+    }
+
+    private void OnNavTemplateApplied(object? sender, TemplateAppliedEventArgs e)
+    {
+        if (_paneToggleButton is not null)
+        {
+            _paneToggleButton.PropertyChanged -= OnPaneToggleButtonPropertyChanged;
+        }
+
+        _paneToggleButton = e.NameScope.Find<Button>("TogglePaneButton");
+        if (_paneToggleButton is not null)
+        {
+            _paneToggleButton.PropertyChanged += OnPaneToggleButtonPropertyChanged;
+            UpdatePaneToggleTip();
+        }
+    }
+
+    // FluentAvalonia writes this tooltip from its own strings, which follow the system locale rather
+    // than the app language, whenever the pane opens or closes. Each write is replaced with our text.
+    private void OnPaneToggleButtonPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        if (e.Property == ToolTip.TipProperty)
+        {
+            UpdatePaneToggleTip();
+        }
+    }
+
+    private void UpdatePaneToggleTip()
+    {
+        if (_paneToggleButton is null || DataContext is not ShellViewModel shell)
+        {
+            return;
+        }
+
+        var tip = shell.Localization[Nav.IsPaneOpen ? "Shell.Pane.Close" : "Shell.Pane.Open"];
+        if (!Equals(ToolTip.GetTip(_paneToggleButton), tip))
+        {
+            ToolTip.SetTip(_paneToggleButton, tip);
         }
     }
 

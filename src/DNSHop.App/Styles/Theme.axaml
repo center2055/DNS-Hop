@@ -1,9 +1,15 @@
 <Styles xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l10n="using:DNSHop.App.Localization">
 
   <!-- Win 11 25H2 Settings inspired typography. Cards/colors lean on FluentAvalonia's
        LayerFillColor / CardBackgroundFillColor tokens so light/dark/Mica look right out
        of the box. -->
+
+  <Style Selector="ToggleSwitch">
+    <Setter Property="OnContent" Value="{l10n:Localize Key=Common.On}" />
+    <Setter Property="OffContent" Value="{l10n:Localize Key=Common.Off}" />
+  </Style>
 
   <Style Selector="TextBlock.Muted">
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
